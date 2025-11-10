@@ -1,0 +1,822 @@
+openapi: 3.0.3
+info:
+  title: API Inmobiliaria y Finanzas
+  version: "1.0.0"
+  description: |
+    Backend CRUD para gestión inmobiliaria y finanzas basado en Flask + SQLAlchemy + MySQL.
+    Recursos: roles, usuarios, propiedades, contratos, movimientos financieros, documentos, imágenes e historial.
+  contact:
+    name: Desarrollador
+    email: d.esarrollador@empresa.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:5000
+    description: Local (Flask dev server)
+tags:
+  - name: Roles
+  - name: Usuarios
+  - name: Propiedades
+  - name: Contratos
+  - name: Finanzas
+  - name: Documentos
+  - name: Imágenes
+  - name: Historial
+
+paths:
+  /api/roles:
+    get:
+      tags: [Roles]
+      summary: Listar roles
+      responses:
+        "200":
+          description: Lista de roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Rol"
+              examples:
+                ejemplo:
+                  value:
+                    - id: 1
+                      nombre: Administrador
+                    - id: 2
+                      nombre: Vendedor
+    post:
+      tags: [Roles]
+      summary: Crear rol (o múltiples roles)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/RolCreate"
+                - type: array
+                  items:
+                    $ref: "#/components/schemas/RolCreate"
+            examples:
+              unico:
+                value: { nombre: Administrador }
+              multiple:
+                value:
+                  - { nombre: Vendedor }
+                  - { nombre: Financiero }
+      responses:
+        "201":
+          description: Rol creado (o múltiples creados)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/CreatedMessage"
+                  - $ref: "#/components/schemas/BulkCreatedMessage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/roles/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Roles]
+      summary: Obtener rol por ID
+      responses:
+        "200":
+          description: Rol
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rol"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Roles]
+      summary: Eliminar rol por ID
+      responses:
+        "204":
+          description: Rol eliminado
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios
+      responses:
+        "200":
+          description: Lista de usuarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Usuario" }
+    post:
+      tags: [Usuarios]
+      summary: Crear usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioCreate" }
+            examples:
+              admin:
+                value:
+                  nombre: Juan Pérez
+                  email: juan.perez@empresa.com
+                  password: admin123
+                  rol_id: 1
+      responses:
+        "201":
+          description: Usuario creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedWithIdMessage" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/usuarios/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Usuarios]
+      summary: Obtener usuario por ID
+      responses:
+        "200":
+          description: Usuario
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usuario" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Usuarios]
+      summary: Actualizar usuario por ID (parcial o total)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UsuarioUpdate" }
+            examples:
+              cambioNombreYPass:
+                value:
+                  nombre: Juan Manuel Pérez
+                  password: nuevo_pass_2025
+              cambioEmailYRol:
+                value:
+                  email: juan.finanzas@empresa.com
+                  rol_id: 3
+      responses:
+        "200":
+          description: Usuario actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OkMessage" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Usuarios]
+      summary: Eliminar usuario por ID
+      responses:
+        "204":
+          description: Usuario eliminado
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/propiedades:
+    get:
+      tags: [Propiedades]
+      summary: Listar propiedades
+      responses:
+        "200":
+          description: Lista de propiedades
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Propiedad" }
+    post:
+      tags: [Propiedades]
+      summary: Crear propiedad
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PropiedadCreate" }
+      responses:
+        "201":
+          description: Propiedad creada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedWithIdMessage" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/propiedades/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Propiedades]
+      summary: Obtener propiedad por ID
+      responses:
+        "200":
+          description: Propiedad
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Propiedad" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Propiedades]
+      summary: Actualizar propiedad por ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PropiedadUpdate" }
+      responses:
+        "200":
+          description: Propiedad actualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OkMessage" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Propiedades]
+      summary: Eliminar propiedad por ID
+      responses:
+        "204":
+          description: Propiedad eliminada
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/contratos:
+    get:
+      tags: [Contratos]
+      summary: Listar contratos
+      responses:
+        "200":
+          description: Lista de contratos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Contrato" }
+    post:
+      tags: [Contratos]
+      summary: Crear contrato
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContratoCreate" }
+      responses:
+        "201":
+          description: Contrato creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedWithIdMessage" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/contratos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Contratos]
+      summary: Obtener contrato por ID
+      responses:
+        "200":
+          description: Contrato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Contrato" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Contratos]
+      summary: Actualizar contrato por ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContratoUpdate" }
+      responses:
+        "200":
+          description: Contrato actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OkMessage" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Contratos]
+      summary: Eliminar contrato por ID
+      responses:
+        "204":
+          description: Contrato eliminado
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/finanzas:
+    get:
+      tags: [Finanzas]
+      summary: Listar movimientos financieros
+      responses:
+        "200":
+          description: Lista de movimientos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MovimientoFinanciero" }
+    post:
+      tags: [Finanzas]
+      summary: Crear movimiento financiero (ingreso/egreso)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MovimientoFinancieroCreate" }
+      responses:
+        "201":
+          description: Movimiento creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedWithIdMessage" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/finanzas/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Finanzas]
+      summary: Obtener movimiento financiero por ID
+      responses:
+        "200":
+          description: Movimiento financiero
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MovimientoFinanciero" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Finanzas]
+      summary: Actualizar movimiento financiero por ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MovimientoFinancieroUpdate" }
+      responses:
+        "200":
+          description: Movimiento actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OkMessage" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Finanzas]
+      summary: Eliminar movimiento financiero por ID
+      responses:
+        "204":
+          description: Movimiento eliminado
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/documentos:
+    get:
+      tags: [Documentos]
+      summary: Listar documentos
+      responses:
+        "200":
+          description: Lista de documentos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Documento" }
+    post:
+      tags: [Documentos]
+      summary: Crear documento (metadatos)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentoCreate" }
+      responses:
+        "201":
+          description: Documento creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedWithIdMessage" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/documentos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Documentos]
+      summary: Obtener documento por ID
+      responses:
+        "200":
+          description: Documento
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Documento" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Documentos]
+      summary: Eliminar documento por ID
+      responses:
+        "204":
+          description: Documento eliminado
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/imagenes:
+    get:
+      tags: [Imágenes]
+      summary: Listar imágenes
+      responses:
+        "200":
+          description: Lista de imágenes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Imagen" }
+    post:
+      tags: [Imágenes]
+      summary: Crear imagen (metadatos)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ImagenCreate" }
+      responses:
+        "201":
+          description: Imagen creada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedWithIdMessage" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/imagenes/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Imágenes]
+      summary: Obtener imagen por ID
+      responses:
+        "200":
+          description: Imagen
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Imagen" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Imágenes]
+      summary: Eliminar imagen por ID
+      responses:
+        "204":
+          description: Imagen eliminada
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/imagenes/upload:
+    post:
+      tags: [Imágenes]
+      summary: Subir archivo de imagen
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Imagen subida
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/historial:
+    get:
+      tags: [Historial]
+      summary: Listar historial de modificaciones
+      responses:
+        "200":
+          description: Lista de registros de historial
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/HistorialModificacion" }
+    post:
+      tags: [Historial]
+      summary: Crear registro de historial
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HistorialModificacionCreate" }
+      responses:
+        "201":
+          description: Registro de historial creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreatedWithIdMessage" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /api/historial/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Historial]
+      summary: Obtener registro de historial por ID
+      responses:
+        "200":
+          description: Registro de historial
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HistorialModificacion" }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Historial]
+      summary: Eliminar registro de historial por ID
+      responses:
+        "204":
+          description: Registro de historial eliminado
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+      description: Identificador numérico del recurso
+
+  responses:
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorMessage" }
+          examples:
+            notFound:
+              value: { message: "404 Not Found: Resource not found." }
+    BadRequest:
+      description: Petición inválida
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorMessage" }
+          examples:
+            badRequest:
+              value: { message: "Bad request" }
+    Unauthorized:
+      description: No autenticado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorMessage" }
+          examples:
+            unauth:
+              value: { message: "401 Unauthorized" }
+
+    InternalError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorMessage" }
+          examples:
+            internal:
+              value: { message: "500 Internal Server Error" }  
+
+  schemas:
+    # Mensajes genéricos
+    OkMessage:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          example: "Operación exitosa"
+    CreatedMessage:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          example: "Rol creado"
+    BulkCreatedMessage:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          example: "2 roles creados"
+    CreatedWithIdMessage:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          example: "Creado"
+        id:
+          type: integer
+          example: 42
+    ErrorMessage:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Error description"
+security:
+    - bearerAuth: []
+
+    # Roles
+    Rol:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        nombre: { type: string, example: "Administrador" }
+    RolCreate:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string, example: "Vendedor" }
+
+    # Usuarios
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        nombre: { type: string, example: "Juan Pérez" }
+        email: { type: string, format: email, example: "juan.perez@empresa.com" }
+        password: { type: string, example: "admin123" }
+        rol_id: { type: integer, example: 1 }
+    UsuarioCreate:
+      type: object
+      required: [nombre, email, password, rol_id]
+      properties:
+        nombre: { type: string }
+        email: { type: string, format: email }
+        password: { type: string }
+        rol_id: { type: integer }
+    UsuarioUpdate:
+      type: object
+      properties:
+        nombre: { type: string }
+        email: { type: string, format: email }
+        password: { type: string }
+        rol_id: { type: integer }
+
+    # Propiedades
+    Propiedad:
+      type: object
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        direccion: { type: string }
+        estado: { type: string }
+        ciudad: { type: string }
+        colonia: { type: string }
+        precio: { type: number, format: float, example: 1250000.50 }
+        descripcion: { type: string }
+        disponibilidad: { type: boolean, example: true }
+        usuario_id: { type: integer, nullable: true }
+        fecha_creacion: { type: string, format: date-time, nullable: true }
+    PropiedadCreate:
+      type: object
+      required: [titulo, direccion, estado, ciudad, precio]
+      properties:
+        titulo: { type: string }
+        direccion: { type: string }
+        estado: { type: string }
+        ciudad: { type: string }
+        colonia: { type: string }
+        precio: { type: number, format: float }
+        descripcion: { type: string }
+        disponibilidad: { type: boolean }
+        usuario_id: { type: integer }
+    PropiedadUpdate:
+      allOf:
+        - $ref: "#/components/schemas/PropiedadCreate"
+
+    # Contratos
+    Contrato:
+      type: object
+      properties:
+        id: { type: integer }
+        propiedad_id: { type: integer }
+        usuario_id: { type: integer }
+        fecha_inicio: { type: string, format: date }
+        fecha_fin: { type: string, format: date }
+        monto: { type: number, format: float }
+        estado: { type: string, example: "vigente" }
+    ContratoCreate:
+      type: object
+      required: [propiedad_id, usuario_id, fecha_inicio, fecha_fin, monto]
+      properties:
+        propiedad_id: { type: integer }
+        usuario_id: { type: integer }
+        fecha_inicio: { type: string, format: date }
+        fecha_fin: { type: string, format: date }
+        monto: { type: number, format: float }
+        estado: { type: string }
+    ContratoUpdate:
+      allOf:
+        - $ref: "#/components/schemas/ContratoCreate"
+
+    # Finanzas (movimientos)
+    MovimientoFinanciero:
+      type: object
+      properties:
+        id: { type: integer }
+        propiedad_id: { type: integer }
+        usuario_id: { type: integer }
+        tipo:
+          type: string
+          enum: [ingreso, egreso]
+        concepto: { type: string }
+        monto: { type: number, format: float }
+        fecha: { type: string, format: date }
+    MovimientoFinancieroCreate:
+      type: object
+      required: [propiedad_id, usuario_id, tipo, concepto, monto, fecha]
+      properties:
+        propiedad_id: { type: integer }
+        usuario_id: { type: integer }
+        tipo:
+          type: string
+          enum: [ingreso, egreso]
+        concepto: { type: string }
+        monto: { type: number, format: float }
+        fecha: { type: string, format: date }
+    MovimientoFinancieroUpdate:
+      allOf:
+        - $ref: "#/components/schemas/MovimientoFinancieroCreate"
+
+    # Documentos
+    Documento:
+      type: object
+      properties:
+        id: { type: integer }
+        propiedad_id: { type: integer }
+        nombre: { type: string }
+        ruta: { type: string, example: "/uploads/docs/contrato_123.pdf" }
+        fecha_subida: { type: string, format: date-time, nullable: true }
+    DocumentoCreate:
+      type: object
+      required: [propiedad_id, nombre, ruta]
+      properties:
+        propiedad_id: { type: integer }
+        nombre: { type: string }
+        ruta: { type: string }
+
+    # Imágenes
+    Imagen:
+      type: object
+      properties:
+        id: { type: integer }
+        propiedad_id: { type: integer }
+        ruta: { type: string, example: "/uploads/imgs/casa1_1.jpg" }
+        descripcion: { type: string }
+        fecha_subida: { type: string, format: date-time, nullable: true }
+    ImagenCreate:
+      type: object
+      required: [propiedad_id, ruta]
+      properties:
+        propiedad_id: { type: integer }
+        ruta: { type: string }
+        descripcion: { type: string }
+
+    # Historial
+    HistorialModificacion:
+      type: object
+      properties:
+        id: { type: integer }
+        propiedad_id: { type: integer }
+        usuario_id: { type: integer }
+        descripcion: { type: string }
+        fecha: { type: string, format: date-time, nullable: true }
+    HistorialModificacionCreate:
+      type: object
+      required: [propiedad_id, usuario_id, descripcion]
+      properties:
+        propiedad_id: { type: integer }
+        usuario_id: { type: integer }
+        descripcion: { type: string }
